@@ -1,6 +1,6 @@
 ---
 name: critbet-build-app
-description: "Build from scratch: desktop, macOS, or mobile app with flagship UI craft, lifecycle safety, persistence, and optional --screen QA. Usage: /critbet-build-app [N] [spec] [--dir <path>] [--force] [--screen]"
+description: "Build from scratch: desktop (Windows/macOS/Linux) or mobile app with flagship UI craft, lifecycle safety, persistence, and optional --screen QA. Usage: /critbet-build-app [N] [spec] [--dir <path>] [--force] [--screen]"
 ---
 
 # CritBet Greenfield App Builder (`SKILL_TAG = CritBet-Build-App`, `LOOP_MODE = build`)
@@ -9,10 +9,10 @@ Before starting Round 1, read [core-loop.md](../critbet/references/core-loop.md)
 
 ## Primary Focus (`ui` + `feat` + `bug` + `perf`)
 - **Round 1 (`Architect & Scaffold`, `neon-architect` -> `neon-builder`)**:
-  - **Platform-Idiomatic Stack**: Select the right native or cross-platform stack grounded in `PROJECT_SPEC` and detected local toolchains (e.g., Swift/SwiftUI via `Package.swift` for macOS, Tauri/Electron/React Native/Flutter when explicitly requested and installed).
+  - **Platform-Idiomatic Stack**: Select the right native or cross-platform stack grounded in `PROJECT_SPEC` and detected local toolchains (e.g., C#/.NET WPF, WinUI 3, or Avalonia via `*.csproj` for Windows/cross-platform desktop, Swift/SwiftUI via `Package.swift` for macOS, or Tauri/Electron/React Native/Flutter when explicitly requested and installed).
   - **AAA Game Studio / Flagship Enterprise UI Craft**: Define crisp window/screen hierarchy, native-feeling navigation/menus/shortcuts, disciplined typography and spacing tokens, light/dark appearance support, window resize/safe-area responsiveness, and complete interactive states (hover, focus, active, disabled, loading, empty, error) with full keyboard and accessibility support.
   - **App Lifecycle, State & Persistence**: Design deterministic unidirectional state management, atomic/safe local persistence (never corrupting user data on crash), clean background task cancellation, proper main-thread UI updates, and graceful permission/offline/error handling.
-  - **Security, Tests & Hygiene**: Keep secrets out of source/plists/bundles (use OS keychain/secure storage patterns where relevant), include unit/state tests for core logic, `.gitignore`, and a concise `README.md` with exact build/run/test instructions.
+  - **Security, Tests & Hygiene**: Keep secrets out of source/plists/manifests/bundles (use Windows Credential Manager/DPAPI, macOS/OS Keychain, or platform secure storage patterns where relevant), include unit/state tests for core logic, `.gitignore`, and a concise `README.md` with exact build/run/test instructions.
 - **Rounds 2+ (`Harden & Polish`, `neon-critic` -> `neon-improver`, `PHASE = audit`)**:
   - Audit UI polish, window/layout clipping, concurrency/main-thread hazards, resource/timer leaks, persistence edge cases, keyboard/a11y regressions, and test reliability—fixing every `CRITICAL`, `HIGH`, and `MEDIUM` defect.
 

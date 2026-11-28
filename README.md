@@ -18,6 +18,8 @@ A read-only critic (`neon-critic`) or greenfield architect (`neon-architect`) in
 
 ## Install
 
+### macOS / Linux
+
 Install directly into `~/.gemini/config/plugins/critbet`:
 
 ```bash
@@ -33,8 +35,6 @@ cd critbet
 ./install.sh
 ```
 
-Start a new Antigravity conversation and type `/critbet` to see all 19 slash commands.
-
 To uninstall:
 
 ```bash
@@ -46,6 +46,37 @@ Or from a local clone:
 ```bash
 ./install.sh --uninstall
 ```
+
+### Windows (PowerShell)
+
+Install directly into `%USERPROFILE%\.gemini\config\plugins\critbet` (works in Windows PowerShell 5.1 and PowerShell 7+, with or without `git`):
+
+```powershell
+irm https://raw.githubusercontent.com/leonsuv/critbet/main/install.ps1 | iex
+```
+
+Or clone and inspect first:
+
+```powershell
+git clone https://github.com/leonsuv/critbet.git
+cd critbet
+.\install.ps1 -DryRun
+.\install.ps1
+```
+
+To uninstall:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/leonsuv/critbet/main/install.ps1))) -Uninstall
+```
+
+Or from a local clone:
+
+```powershell
+.\install.ps1 -Uninstall
+```
+
+Start a new Antigravity conversation and type `/critbet` to see all 19 slash commands.
 
 ## Skills
 

@@ -18,8 +18,8 @@ From the user's `/critbet-learn` invocation:
   - Any remaining tokens after stripping the matched source phrase become `LEARN_FOCUS` (used to prioritize matching lessons).
 
 ## 2. Target Resolution Override
-- Always resolve `TARGET` to the global CritBet plugin directory `~/.gemini/config/plugins/critbet/` (`plugin.json`, `skills/critbet/references/core-loop.md`, `skills/critbet/references/modules.md`, `agents/*.md`, and relevant `skills/critbet-*/SKILL.md`).
-- **Hard Boundary**: Never edit files outside `~/.gemini/config/plugins/critbet/`. All project inspection is strictly read-only.
+- Always resolve `TARGET` to the global CritBet plugin directory (`~/.gemini/config/plugins/critbet/` on macOS/Linux or `%USERPROFILE%\.gemini\config\plugins\critbet\` / `$env:USERPROFILE\.gemini\config\plugins\critbet` on Windows): `plugin.json`, `skills/critbet/references/core-loop.md`, `skills/critbet/references/modules.md`, `agents/*.md`, and relevant `skills/critbet-*/SKILL.md`.
+- **Hard Boundary**: Never edit files outside the resolved global CritBet plugin directory (`~/.gemini/config/plugins/critbet/` on macOS/Linux or `%USERPROFILE%\.gemini\config\plugins\critbet\` on Windows). All project inspection is strictly read-only.
 - **Zero-Candidate Short-Circuit**: After running the Extraction & Privacy Gate below, if `0` generalizable, non-duplicate candidate lessons remain, short-circuit cleanly before Round 1 and jump straight to Step 6 (reporting `0` promoted lessons along with any filtered project-only, duplicate, or redacted items).
 
 ## 3. Two-Layer Privacy & Generalization Gate
@@ -29,7 +29,7 @@ Before Round 1, extract candidate lessons and pass every candidate through both 
 Never include or promote:
 - Secrets, API keys, bearer/OAuth tokens, cookies, `.env` values, or private keys.
 - Personal emails, personal usernames/handles, internal URLs, hostnames, IP addresses, organization/customer names, or proprietary business logic.
-- Machine-specific absolute paths (e.g., `/Users/<user>/...`, `/home/<user>/...`, or `C:\Users\<user>\...`) — rewrite any plugin references as portable `~/.gemini/config/plugins/critbet/` or relative links.
+- Machine-specific absolute paths (e.g., `/Users/<user>/...`, `/home/<user>/...`, or `C:\Users\<user>\...`) — rewrite any plugin references as portable `~/.gemini/config/plugins/critbet/` (or `%USERPROFILE%\.gemini\config\plugins\critbet\` / `$env:USERPROFILE\.gemini\config\plugins\critbet`) or relative links.
 
 ### Layer 2 — Project-Only Filter
 - Reject repo-specific conventions, domain schemas, one-off project workarounds, or codebase-specific file paths that do not generalize across projects.
@@ -70,9 +70,9 @@ Instruct `neon-critic` and `neon-improver` to enforce strict hygiene when integr
 - **Cross-Cutting Rule**: In every round, if `neon-critic` spots genuine `CRITICAL`, `HIGH`, or `MEDIUM` defects in touched CritBet plugin files (such as broken relative markdown links, invalid frontmatter, schema violations, or privacy leaks), it **must still report them** so `neon-improver` fixes them in the same pass.
 
 ## 6. Step 3 Mandatory CritBet Plugin Integrity Suite
-In Step 3 (Verification Phase), run **all** of the following checks against `~/.gemini/config/plugins/critbet/`:
-1. **`plugin.json` Schema Check**: Verify valid JSON (`jq empty`), non-empty `name`, `displayName`, `version`, and `description`, and `suggestedPrompts` array length `<= 3`.
-2. **Frontmatter & Relative Link Check**: Verify every `skills/*/SKILL.md` has valid YAML frontmatter, `name` matches its parent folder name, non-empty `description`, and valid `LOOP_MODE` (`audit`, `add`, `recreate`, or `build`); and verify every relative markdown link across **all** markdown files under `~/.gemini/config/plugins/critbet/` (including `skills/*/SKILL.md`, `skills/critbet/references/*.md`, and `agents/*.md`) resolves to an existing file.
+In Step 3 (Verification Phase), run **all** of the following checks against the global CritBet plugin directory (`~/.gemini/config/plugins/critbet/` on macOS/Linux or `%USERPROFILE%\.gemini\config\plugins\critbet\` on Windows):
+1. **`plugin.json` Schema Check**: Verify valid JSON (`jq empty` if installed, PowerShell `Get-Content plugin.json -Raw | ConvertFrom-Json`, or `python`/`python3 -m json.tool`), non-empty `name`, `displayName`, `version`, and `description`, and `suggestedPrompts` array length `<= 3`.
+2. **Frontmatter & Relative Link Check**: Verify every `skills/*/SKILL.md` has valid YAML frontmatter, `name` matches its parent folder name, non-empty `description`, and valid `LOOP_MODE` (`audit`, `add`, `recreate`, or `build`); and verify every relative markdown link across **all** markdown files under the global CritBet plugin directory (including `skills/*/SKILL.md`, `skills/critbet/references/*.md`, and `agents/*.md`) resolves to an existing file.
 3. **`agents/*.md` Invariant Check**: Verify every agent file has valid YAML frontmatter, strictly NO `model:` key, and `agents/neon-critic.md` declares ONLY `read_file` under `tools`.
 4. **Privacy / Leakage Scan**: Scan all modified plugin files to confirm zero hardcoded tokens/keys/secrets, zero personal emails or personal usernames/handles, and zero concrete machine-specific absolute paths (macOS `/Users/...`, Linux `/home/...`, or Windows `C:\Users\...`), while excluding angle-bracket placeholder templates (`<...>`).
 5. **Live Antigravity `GetAllPlugins` RPC Verification**: When available in the runtime environment, verify the plugin loads cleanly via `GetAllPlugins`. If the RPC is unreachable, gracefully record `SKIPPED (RPC unavailable)` — while **failing Step 3** (and triggering Step 4 Recovery Gate) if any static check 1–4 fails.
