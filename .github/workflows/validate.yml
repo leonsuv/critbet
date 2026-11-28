@@ -61,7 +61,7 @@ jobs:
               assert re.search(r"LOOP_MODE\s*=\s*(audit|add|recreate|build)", text), f"Missing LOOP_MODE in {p}"
 
           agents = sorted(p.stem for p in (root / "agents").glob("*.md"))
-          assert agents == ["hydrogen-screen", "neon-architect", "neon-builder", "neon-critic", "neon-improver"], f"Unexpected agents: {agents}"
+          assert agents == ["hydrogen-screen", "hydrogen-architect", "hydrogen-builder", "hydrogen-critic", "hydrogen-improver"], f"Unexpected agents: {agents}"
 
           for agent in agents:
               p = root / "agents" / f"{agent}.md"
@@ -72,7 +72,7 @@ jobs:
               assert re.search(rf"^name:\s*{re.escape(agent)}\s*$", fm, re.M), f"name mismatch in {p}"
               assert "subagent: true" in fm and "mainAgent: false" in fm and "tools:" in fm, f"Invalid agent fields in {p}"
               assert not re.search(r"^model:", fm, re.M), f"Unsupported model: frontmatter in {p}"
-              if agent in ("neon-critic", "neon-architect"):
+              if agent in ("hydrogen-critic", "hydrogen-architect"):
                   tools = re.findall(r"^\s*-\s*(\S+)", fm, re.M)
                   assert tools == ["read_file"], f"{agent} must be read_file only, got {tools}"
 

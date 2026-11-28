@@ -17,18 +17,22 @@ param(
     $ZipUrl = 'https://github.com/leonsuv/critbet/archive/refs/heads/main.zip'
 
     $UserHome = if (-not [string]::IsNullOrEmpty($env:USERPROFILE)) { $env:USERPROFILE } else { $HOME }
-    $PluginDir = Join-Path $UserHome '.gemini\config\plugins\critbet'
+    $ConfigRoot = Join-Path $UserHome '.gemini\config'
+    $PluginDir = Join-Path $ConfigRoot 'plugins\critbet'
 
     function Show-Usage {
         @'
 Usage: install.ps1 [OPTIONS]
 
-Install the CritBet plugin (19 skills, 5 agents) into:
+Install the CritBet plugin (19 skills, 5 Hydrogen agents) into:
   %USERPROFILE%\.gemini\config\plugins\critbet
+
+Automatically removes old plugin versions (including legacy neon-* agents)
+and any legacy loose CritBet files under %USERPROFILE%\.gemini\config\{agents,skills}.
 
 Options:
   -DryRun      Print planned actions without modifying files
-  -Uninstall   Remove %USERPROFILE%\.gemini\config\plugins\critbet
+  -Uninstall   Remove %USERPROFILE%\.gemini\config\plugins\critbet and legacy CritBet files
   -Help, -h    Show this help message and exit
 '@ | Write-Output
     }
@@ -106,6 +110,44 @@ Options:
         }
     }
 
+    function Remove-LegacyCritBetFiles {
+        $LegacyAgentsDir = Join-Path $ConfigRoot 'agents'
+        $LegacyAgentFiles = @(
+            'neon-critic.md',
+            'neon-improver.md',
+            'neon-architect.md',
+            'neon-builder.md',
+            'hydrogen-critic.md',
+            'hydrogen-improver.md',
+            'hydrogen-architect.md',
+            'hydrogen-builder.md',
+            'hydrogen-screen.md'
+        )
+        foreach ($name in $LegacyAgentFiles) {
+            $agentPath = Join-Path $LegacyAgentsDir $name
+            if (Test-PathOrLink -LiteralPath $agentPath) {
+                Write-Output "Removing legacy loose agent $agentPath..."
+                Invoke-Step -Description "Remove '$agentPath'" -Action {
+                    Remove-PathSafe -LiteralPath $agentPath
+                }
+            }
+        }
+
+        $LegacySkillsDir = Join-Path $ConfigRoot 'skills'
+        if (Test-Path -LiteralPath $LegacySkillsDir -PathType Container) {
+            $LegacySkills = Get-ChildItem -LiteralPath $LegacySkillsDir -Force -ErrorAction SilentlyContinue | Where-Object {
+                $_.Name -eq 'critbet' -or $_.Name -like 'critbet-*'
+            }
+            foreach ($item in $LegacySkills) {
+                $skillPath = $item.FullName
+                Write-Output "Removing legacy loose skill $skillPath..."
+                Invoke-Step -Description "Remove '$skillPath'" -Action {
+                    Remove-PathSafe -LiteralPath $skillPath
+                }
+            }
+        }
+    }
+
     if ($Help) {
         Show-Usage
         return
@@ -117,8 +159,10 @@ Options:
             Invoke-Step -Description "Remove '$PluginDir'" -Action {
                 Remove-PathSafe -LiteralPath $PluginDir
             }
+            Remove-LegacyCritBetFiles
             Write-Output 'Done. CritBet uninstalled.'
         } else {
+            Remove-LegacyCritBetFiles
             Write-Output "CritBet is not installed at $PluginDir."
         }
         return
@@ -233,6 +277,8 @@ Options:
             }
             Move-Item -LiteralPath $StageDir -Destination $PluginDir
         }
+
+        Remove-LegacyCritBetFiles
     } finally {
         if (-not $DryRun) {
             foreach ($dir in $CleanupDirs) {
@@ -247,5 +293,5 @@ Options:
         }
     }
 
-    Write-Output 'Done. Start a new Antigravity conversation and run /critbet.'
+    Write-Output 'Done. Select Gemini 4 Hydrogen in a new Antigravity conversation and run /critbet.'
 }

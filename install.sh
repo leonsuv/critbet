@@ -4,7 +4,8 @@
 set -euo pipefail
 
 REPO_URL="https://github.com/leonsuv/critbet.git"
-PLUGIN_DIR="${HOME}/.gemini/config/plugins/critbet"
+CONFIG_ROOT="${HOME}/.gemini/config"
+PLUGIN_DIR="${CONFIG_ROOT}/plugins/critbet"
 
 DRY_RUN=false
 UNINSTALL=false
@@ -13,12 +14,15 @@ usage() {
   cat <<'EOF'
 Usage: install.sh [OPTIONS]
 
-Install the CritBet plugin (19 skills, 5 agents) into:
+Install the CritBet plugin (19 skills, 5 Hydrogen agents) into:
   ~/.gemini/config/plugins/critbet
+
+Automatically removes old plugin versions (including legacy neon-* agents)
+and any legacy loose CritBet files under ~/.gemini/config/{agents,skills}.
 
 Options:
   --dry-run    Print planned actions without modifying files
-  --uninstall  Remove ~/.gemini/config/plugins/critbet
+  --uninstall  Remove ~/.gemini/config/plugins/critbet and legacy CritBet files
   -h, --help   Show this help message and exit
 EOF
 }
@@ -30,6 +34,37 @@ run_cmd() {
     printf '\n'
   else
     "$@"
+  fi
+}
+
+cleanup_legacy_files() {
+  local legacy_agents=(
+    neon-critic.md
+    neon-improver.md
+    neon-architect.md
+    neon-builder.md
+    hydrogen-critic.md
+    hydrogen-improver.md
+    hydrogen-architect.md
+    hydrogen-builder.md
+    hydrogen-screen.md
+  )
+  for f in "${legacy_agents[@]}"; do
+    local p="${CONFIG_ROOT}/agents/${f}"
+    if [[ -e "${p}" || -L "${p}" ]]; then
+      echo "Removing legacy loose agent ${p}..."
+      run_cmd rm -f "${p}"
+    fi
+  done
+
+  if [[ -d "${CONFIG_ROOT}/skills" ]]; then
+    local p
+    for p in "${CONFIG_ROOT}/skills/critbet" "${CONFIG_ROOT}/skills"/critbet-*; do
+      if [[ -e "${p}" || -L "${p}" ]]; then
+        echo "Removing legacy loose skill ${p}..."
+        run_cmd rm -rf "${p}"
+      fi
+    done
   fi
 }
 
@@ -59,8 +94,10 @@ if [[ "${UNINSTALL}" == "true" ]]; then
   if [[ -e "${PLUGIN_DIR}" || -L "${PLUGIN_DIR}" ]]; then
     echo "Removing ${PLUGIN_DIR}..."
     run_cmd rm -rf "${PLUGIN_DIR}"
+    cleanup_legacy_files
     echo "Done. CritBet uninstalled."
   else
+    cleanup_legacy_files
     echo "CritBet is not installed at ${PLUGIN_DIR}."
   fi
   exit 0
@@ -124,4 +161,5 @@ else
   run_cmd mv "${STAGE_DIR}" "${PLUGIN_DIR}"
 fi
 
-echo "Done. Start a new Antigravity conversation and run /critbet."
+cleanup_legacy_files
+echo "Done. Select Gemini 4 Hydrogen in a new Antigravity conversation and run /critbet."

@@ -43,13 +43,13 @@ Never include or promote:
 - **From Chat** (when `LEARN_SOURCE` is `chat` or `both`): Scan the current conversation for user corrections, explicit always/never preferences, discovered tool/runtime/platform quirks, recurring workflow friction, and missed defect classes.
 - **From Project** (when `LEARN_SOURCE` is `project` or `both`, strictly read-only and bounded): First check whether the workspace is inside a git work tree with a valid `HEAD` (`git rev-parse --is-inside-work-tree` and `git rev-parse --verify HEAD`). Only when both succeed, inspect `git log -n 15 --oneline`, targeted `git show` on bug/fix/revert commits, and `git diff --stat`; otherwise skip git commands cleanly. Regardless of git status, inspect any present repo guidance/CI files (`AGENTS.md`, `CLAUDE.md`, `.github/workflows/*`), and fall through cleanly to the Zero-Candidate Short-Circuit if no candidates remain.
 
-### Candidate Lessons Brief (Input to Round 1 `neon-critic`)
-Pass a structured brief to Round 1 `neon-critic` alongside the resolved `TARGET` paths:
+### Candidate Lessons Brief (Input to Round 1 `hydrogen-critic`)
+Pass a structured brief to Round 1 `hydrogen-critic` alongside the resolved `TARGET` paths:
 - **Candidates**: For each candidate lesson include `Source` (`chat` / `project`), `Generalized Rule`, `Anonymized Rationale`, and `Candidate Target File`.
 - **Filtered Out**: List items dropped by Layer 1 (redacted reason only, never raw secret values), Layer 2 (`Project-Only`), Guardrail Integrity (`Unsafe / Guardrail Violation`), or deduplication against existing CritBet files.
 
 ## 4. Anti-Bloat & Surgical Placement Contract
-Instruct `neon-critic` and `neon-improver` to enforce strict hygiene when integrating lessons:
+Instruct `hydrogen-critic` and `hydrogen-improver` to enforce strict hygiene when integrating lessons:
 - **Single Owning File**: Route each vetted lesson to the one file that owns that responsibility:
   - Shared loop, argument parsing, verification, recovery, or visual routing -> `skills/critbet/references/core-loop.md`.
   - Reusable domain audit/blueprint checklists -> `skills/critbet/references/modules.md`.
@@ -59,20 +59,20 @@ Instruct `neon-critic` and `neon-improver` to enforce strict hygiene when integr
 - **Deduplicate & Prune**: Merge into existing bullets where possible, avoid repeating rules already present in another file, and prune superseded or contradictory wording.
 - **Antigravity Runtime Invariants** (non-negotiable):
   1. Never add a `model:` frontmatter key to any `agents/*.md` file.
-  2. Never add write or command-execution tools to `agents/neon-critic.md` (`tools` must declare `read_file` only).
-  3. Never weaken `agents/neon-improver.md` Rule 5 (non-destructive `run_command` boundary).
+  2. Never add write or command-execution tools to `agents/hydrogen-critic.md` (`tools` must declare `read_file` only).
+  3. Never weaken `agents/hydrogen-improver.md` Rule 5 (non-destructive `run_command` boundary).
   4. Never exceed 3 entries in `plugin.json`'s `suggestedPrompts`.
 
 ## 5. Focus Modules, Round Protocol & Cross-Cutting Rule
 - **Active Focus Modules**: `feat`, `cyber`, `bug`, `refactor`.
-- **Round 1 (`neon-critic`)**: Vet the Candidate Lessons Brief against existing CritBet plugin files and the rules above. Emit each approved lesson as an actionable `Finding` (with exact owning `file:line`, generalized wording, and rationale) so `neon-improver` integrates it surgically, and explicitly drop weak, duplicate, project-only, or unsafe candidates.
-- **Rounds 2+ (`neon-critic`)**: Audit the modified CritBet plugin files for defects, contradictions, bloat, privacy leaks, and runtime invariant violations without re-proposing already-integrated or rejected lessons.
-- **Cross-Cutting Rule**: In every round, if `neon-critic` spots genuine `CRITICAL`, `HIGH`, or `MEDIUM` defects in touched CritBet plugin files (such as broken relative markdown links, invalid frontmatter, schema violations, or privacy leaks), it **must still report them** so `neon-improver` fixes them in the same pass.
+- **Round 1 (`hydrogen-critic`)**: Vet the Candidate Lessons Brief against existing CritBet plugin files and the rules above. Emit each approved lesson as an actionable `Finding` (with exact owning `file:line`, generalized wording, and rationale) so `hydrogen-improver` integrates it surgically, and explicitly drop weak, duplicate, project-only, or unsafe candidates.
+- **Rounds 2+ (`hydrogen-critic`)**: Audit the modified CritBet plugin files for defects, contradictions, bloat, privacy leaks, and runtime invariant violations without re-proposing already-integrated or rejected lessons.
+- **Cross-Cutting Rule**: In every round, if `hydrogen-critic` spots genuine `CRITICAL`, `HIGH`, or `MEDIUM` defects in touched CritBet plugin files (such as broken relative markdown links, invalid frontmatter, schema violations, or privacy leaks), it **must still report them** so `hydrogen-improver` fixes them in the same pass.
 
 ## 6. Step 3 Mandatory CritBet Plugin Integrity Suite
 In Step 3 (Verification Phase), run **all** of the following checks against the global CritBet plugin directory (`~/.gemini/config/plugins/critbet/` on macOS/Linux or `%USERPROFILE%\.gemini\config\plugins\critbet\` on Windows):
 1. **`plugin.json` Schema Check**: Verify valid JSON (`jq empty` if installed, PowerShell `Get-Content plugin.json -Raw | ConvertFrom-Json`, or `python`/`python3 -m json.tool`), non-empty `name`, `displayName`, `version`, and `description`, and `suggestedPrompts` array length `<= 3`.
 2. **Frontmatter & Relative Link Check**: Verify every `skills/*/SKILL.md` has valid YAML frontmatter, `name` matches its parent folder name, non-empty `description`, and valid `LOOP_MODE` (`audit`, `add`, `recreate`, or `build`); and verify every relative markdown link across **all** markdown files under the global CritBet plugin directory (including `skills/*/SKILL.md`, `skills/critbet/references/*.md`, and `agents/*.md`) resolves to an existing file.
-3. **`agents/*.md` Invariant Check**: Verify every agent file has valid YAML frontmatter, strictly NO `model:` key, and `agents/neon-critic.md` declares ONLY `read_file` under `tools`.
+3. **`agents/*.md` Invariant Check**: Verify every agent file has valid YAML frontmatter, strictly NO `model:` key, and `agents/hydrogen-critic.md` declares ONLY `read_file` under `tools`.
 4. **Privacy / Leakage Scan**: Scan all modified plugin files to confirm zero hardcoded tokens/keys/secrets, zero personal emails or personal usernames/handles, and zero concrete machine-specific absolute paths (macOS `/Users/...`, Linux `/home/...`, or Windows `C:\Users\...`), while excluding angle-bracket placeholder templates (`<...>`).
 5. **Live Antigravity `GetAllPlugins` RPC Verification**: When available in the runtime environment, verify the plugin loads cleanly via `GetAllPlugins`. If the RPC is unreachable, gracefully record `SKIPPED (RPC unavailable)` — while **failing Step 3** (and triggering Step 4 Recovery Gate) if any static check 1–4 fails.

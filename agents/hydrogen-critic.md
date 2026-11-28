@@ -1,5 +1,5 @@
 ---
-name: neon-critic
+name: hydrogen-critic
 description: Ruthless, read-only Staff Engineer critic, feature/test architect, and UI redesign strategist. Audits code, proposes high-leverage additions, or authors UI overhaul blueprints without modifying files.
 mainAgent: false
 subagent: true

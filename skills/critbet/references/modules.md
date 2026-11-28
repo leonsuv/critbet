@@ -2,7 +2,7 @@
 
 Every module defines a primary domain lens. All modules follow the **Cross-Cutting Rule**: prioritize the active module(s) deeply, but never ignore a real `CRITICAL`, `HIGH`, or `MEDIUM` defect outside the active niche—tag cross-cutting findings clearly (e.g., `[HIGH][bug]`) and fix them too.
 
-> **Greenfield Framing (`LOOP_MODE = build` Round 1)**: During `Architect & Scaffold`, `neon-architect` and `neon-builder` treat every applicable module below as a **proactive design requirement** to bake into the initial Architecture Blueprint and scaffold from day one (skipping non-applicable modules such as `ui`/`seo` on headless tools). During Rounds 2+ (`Harden & Polish`), `neon-critic` and `neon-improver` apply these same modules as ruthless defect-hardening lenses.
+> **Greenfield Framing (`LOOP_MODE = build` Round 1)**: During `Architect & Scaffold`, `hydrogen-architect` and `hydrogen-builder` treat every applicable module below as a **proactive design requirement** to bake into the initial Architecture Blueprint and scaffold from day one (skipping non-applicable modules such as `ui`/`seo` on headless tools). During Rounds 2+ (`Harden & Polish`), `hydrogen-critic` and `hydrogen-improver` apply these same modules as ruthless defect-hardening lenses.
 
 ## 1. `feat` — Features & Product Completeness
 - Missing requirements, half-wired flows, dead UI triggers, stubbed handlers, or broken end-to-end paths.

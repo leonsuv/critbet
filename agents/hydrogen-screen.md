@@ -20,7 +20,7 @@ The orchestrator passes an explicit screening mode (`full-sweep` or `on-demand`)
    - Exercise key interactive states (default, hover/focus, open dropdown/menu, filled/invalid input, toggled options, active modals/drawers, desktop & mobile/compact viewports where applicable) so hidden layout/clipping/state defects surface immediately.
 
 2. **`on-demand`**:
-   - Execute the **exact custom inspection steps** authored by `neon-critic` or `neon-improver` (specific routes, viewports, control states, input edge cases, visual comparisons, or end-to-end flows).
+   - Execute the **exact custom inspection steps** authored by `hydrogen-critic` or `hydrogen-improver` (specific routes, viewports, control states, input edge cases, visual comparisons, or end-to-end flows).
    - Capture targeted screenshots of every requested state into the private per-run scratch directory (or inspect the exact screenshot paths handed off from `browser`) and answer every question in the request concretely.
 
 ## Mandatory Visual Inspection
