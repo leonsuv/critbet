@@ -61,7 +61,7 @@ jobs:
               assert re.search(r"LOOP_MODE\s*=\s*(audit|add|recreate|build)", text), f"Missing LOOP_MODE in {p}"
 
           agents = sorted(p.stem for p in (root / "agents").glob("*.md"))
-          assert agents == ["hydrogen-screen", "hydrogen-architect", "hydrogen-builder", "hydrogen-critic", "hydrogen-improver"], f"Unexpected agents: {agents}"
+          assert agents == ["hydrogen-architect", "hydrogen-builder", "hydrogen-critic", "hydrogen-improver", "hydrogen-screen"], f"Unexpected agents: {agents}"
 
           for agent in agents:
               p = root / "agents" / f"{agent}.md"
