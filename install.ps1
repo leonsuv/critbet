@@ -1,4 +1,4 @@
-﻿# install.ps1 — Install or uninstall the CritBet plugin for Google Antigravity on Windows.
+# install.ps1 — Install or uninstall the CritBet plugin for Google Antigravity on Windows.
 # Compatible with Windows PowerShell 5.1 and PowerShell 7+.
 
 [CmdletBinding()]

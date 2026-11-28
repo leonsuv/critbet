@@ -55,13 +55,13 @@ Install directly into `%USERPROFILE%\.gemini\config\plugins\critbet` (works in W
 irm https://raw.githubusercontent.com/leonsuv/critbet/main/install.ps1 | iex
 ```
 
-Or clone and inspect first:
+Or clone and inspect first (uses `-ExecutionPolicy Bypass` in case local `.ps1` execution is restricted):
 
 ```powershell
 git clone https://github.com/leonsuv/critbet.git
 cd critbet
-.\install.ps1 -DryRun
-.\install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -DryRun
+powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 To uninstall:
@@ -73,7 +73,7 @@ To uninstall:
 Or from a local clone:
 
 ```powershell
-.\install.ps1 -Uninstall
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Uninstall
 ```
 
 Start a new Antigravity conversation and type `/critbet` to see all 19 slash commands.

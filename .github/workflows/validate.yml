@@ -33,6 +33,7 @@ jobs:
 
       - name: Validate install.sh and banner.svg
         run: |
+          python3 -c 'import pathlib; [(_ for _ in ()).throw(AssertionError(f"UTF-8 BOM in {f}")) if pathlib.Path(f).read_bytes().startswith(b"\xef\xbb\xbf") else None for f in ("install.sh", "install.ps1")]'
           bash -n install.sh
           ./install.sh --help > /dev/null
           ./install.sh --dry-run > /dev/null
