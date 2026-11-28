@@ -1,0 +1,20 @@
+{
+  "name": "critbet",
+  "displayName": "CritBet",
+  "version": "4.1.0",
+  "description": "Modular Critic -> Improver -> Verify suite across 5 families: Full-Spectrum (/critbet), Greenfield Build (/critbet-build*), Audit Specialists, Generate/Overhaul, and Self-Improvement (/critbet-learn), with optional --screen live visual QA.",
+  "author": {
+    "name": "leonsuv",
+    "url": "https://github.com/leonsuv"
+  },
+  "homepage": "https://github.com/leonsuv/critbet",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/leonsuv/critbet"
+  },
+  "suggestedPrompts": [
+    "/critbet 3",
+    "/critbet-build 3",
+    "/critbet-ui-recreate 3 src/ --screen"
+  ]
+}

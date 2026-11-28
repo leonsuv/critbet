@@ -1,0 +1,110 @@
+name: Validate CritBet Plugin
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Validate plugin.json schema
+        run: |
+          jq -e '
+            (.name == "critbet") and
+            (.displayName | length > 0) and
+            (.version | length > 0) and
+            (.description | length > 0) and
+            ((.suggestedPrompts | length) <= 3)
+          ' plugin.json > /dev/null
+
+      - name: Validate install.sh and banner.svg
+        run: |
+          bash -n install.sh
+          ./install.sh --help > /dev/null
+          ./install.sh --dry-run > /dev/null
+          ./install.sh --uninstall --dry-run > /dev/null
+          python3 -c 'import xml.etree.ElementTree as ET; ET.parse("assets/banner.svg")'
+
+      - name: Validate skills, agents, links, and privacy
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+
+          root = pathlib.Path(".")
+
+          skills = sorted(p.name for p in (root / "skills").iterdir() if p.is_dir())
+          assert len(skills) == 19, f"Expected 19 skills, found {len(skills)}: {skills}"
+
+          for skill in skills:
+              p = root / "skills" / skill / "SKILL.md"
+              assert p.is_file(), f"Missing {p}"
+              text = p.read_text(encoding="utf-8")
+              m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+              assert m, f"Missing YAML frontmatter in {p}"
+              fm = m.group(1)
+              assert re.search(rf"^name:\s*{re.escape(skill)}\s*$", fm, re.M), f"name mismatch in {p}"
+              assert re.search(r'^description:\s*"[^"]+"\s*$', fm, re.M), f"description must be double-quoted in {p}"
+              assert re.search(r"LOOP_MODE\s*=\s*(audit|add|recreate|build)", text), f"Missing LOOP_MODE in {p}"
+
+          agents = sorted(p.stem for p in (root / "agents").glob("*.md"))
+          assert agents == ["hydrogen-screen", "neon-architect", "neon-builder", "neon-critic", "neon-improver"], f"Unexpected agents: {agents}"
+
+          for agent in agents:
+              p = root / "agents" / f"{agent}.md"
+              text = p.read_text(encoding="utf-8")
+              m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
+              assert m, f"Missing YAML frontmatter in {p}"
+              fm = m.group(1)
+              assert re.search(rf"^name:\s*{re.escape(agent)}\s*$", fm, re.M), f"name mismatch in {p}"
+              assert "subagent: true" in fm and "mainAgent: false" in fm and "tools:" in fm, f"Invalid agent fields in {p}"
+              assert not re.search(r"^model:", fm, re.M), f"Unsupported model: frontmatter in {p}"
+              if agent in ("neon-critic", "neon-architect"):
+                  tools = re.findall(r"^\s*-\s*(\S+)", fm, re.M)
+                  assert tools == ["read_file"], f"{agent} must be read_file only, got {tools}"
+
+          # Relative markdown and HTML links across all markdown files
+          for md in root.rglob("*.md"):
+              text = md.read_text(encoding="utf-8")
+              stripped = re.sub(r"```.*?```", "", text, flags=re.S)
+              candidates = re.findall(r"\[[^\]]+\]\(([^)\s]+)\)", stripped) + re.findall(r'href="([^"]+)"', stripped)
+              for raw in candidates:
+                  if raw.startswith(("http://", "https://", "mailto:", "#")):
+                      continue
+                  target = raw.split("#", 1)[0]
+                  if not target:
+                      continue
+                  assert (md.parent / target).resolve().is_file(), f"Broken link {raw} in {md}"
+
+          # Verify README.md internal #anchor targets match actual headings
+          readme_text = (root / "README.md").read_text(encoding="utf-8")
+          readme_stripped = re.sub(r"```.*?```", "", readme_text, flags=re.S)
+          heading_slugs = {
+              re.sub(r"[^\w\s-]", "", h.strip().lower()).replace(" ", "-")
+              for h in re.findall(r"^#{1,6}\s+(.+)$", readme_stripped, re.M)
+          }
+          readme_anchors = re.findall(r"\[[^\]]+\]\(#([^)\s]+)\)", readme_stripped) + re.findall(r'href="#([^"]+)"', readme_stripped)
+          for anchor in readme_anchors:
+              assert anchor in heading_slugs, f"Broken README.md anchor #{anchor}; valid headings: {sorted(heading_slugs)}"
+
+          # Privacy scan: reject concrete machine user paths (excluding <...> or ... placeholders)
+          for f in list(root.rglob("*.md")) + [root / "plugin.json", root / "install.sh"]:
+              content = f.read_text(encoding="utf-8")
+              for pat in (r"/Users/(?!<|\.\.\.)[A-Za-z0-9._-]+/", r"/home/(?!<|\.\.\.)[A-Za-z0-9._-]+/", r"C:\\Users\\(?!<|\.\.\.)[A-Za-z0-9._-]+\\"):
+                  assert not re.search(pat, content), f"Concrete user path matched {pat} in {f}"
+
+          print("All 19 skills, 5 agents, links, and privacy checks passed.")
+          PY
